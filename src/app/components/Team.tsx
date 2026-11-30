@@ -6,8 +6,8 @@ import RevealText from './RevealText';
 // Each inner array is one row of portraits.
 const TEAM_ROWS = [
   [
-    { name: 'Vishnu Somisetty', photo: '/profilepic/Vishnu(temp).png' },
-    { name: 'Likhil Gudipati', photo: '/profilepic/Likhil.png' },
+    { name: 'Vishnu Somisetty', photo: '/profilepic/Vishnu.jpg' },
+    { name: 'Likhil Gudipati', photo: '/profilepic/Likhil.jpg' },
   ],
   [{ name: 'Rishan Kundharaju', photo: '/profilepic/Rishan.png' }],
 ];
