@@ -80,9 +80,16 @@ export default function Footer() {
           </Reveal>
         </div>
 
-        <p className="mt-14 border-t border-cream/10 pt-6 text-xs text-cream/40">
-          © {new Date().getFullYear()} RVR Media. All rights reserved.
-        </p>
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-cream/10 pt-6 text-xs text-cream/40">
+          <p>© {new Date().getFullYear()} RVR Media. All rights reserved.</p>
+          <Link
+            href="/studio"
+            rel="nofollow"
+            className="transition-colors hover:text-cream"
+          >
+            Photographer login
+          </Link>
+        </div>
       </div>
     </footer>
   );
