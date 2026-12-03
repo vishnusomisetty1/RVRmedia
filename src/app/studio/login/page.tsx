@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-import { ownerLoginConfigured } from '@/lib/client-galleries/accounts';
 import { getStudioUser, safeNext } from '@/lib/client-galleries/admin-auth';
+import { missingSetup } from '@/lib/client-galleries/setup';
 
 import LoginForm from './LoginForm';
 
@@ -18,6 +18,7 @@ type Props = { searchParams: Promise<{ next?: string }> };
 export default async function StudioLoginPage({ searchParams }: Props) {
   const next = safeNext((await searchParams).next);
   if (await getStudioUser()) redirect(next);
+  const missing = missingSetup();
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink px-4 pb-16 pt-28">
@@ -39,14 +40,23 @@ export default async function StudioLoginPage({ searchParams }: Props) {
           </p>
         </div>
 
-        {ownerLoginConfigured() ? (
+        {missing.length === 0 ? (
           <LoginForm next={next} />
         ) : (
-          <p className="mt-8 rounded-md border border-orchid/30 bg-orchid/10 p-4 text-center text-sm leading-6 text-cream/80">
-            Sign-in isn&apos;t set up yet. Add <code>ADMIN_USER</code> and{' '}
-            <code>ADMIN_PASSWORD</code> to the site&apos;s environment variables
-            to create the owner login.
-          </p>
+          <div className="mt-8 rounded-md border border-orchid/30 bg-orchid/10 p-5 text-sm leading-6 text-cream/80">
+            <p className="font-semibold text-cream">
+              The studio isn&apos;t set up on this site yet.
+            </p>
+            <p className="mt-2 text-cream/65">
+              Add these in Vercel (Project → Settings → Environment Variables),
+              then redeploy:
+            </p>
+            <ul className="mt-3 list-disc space-y-1.5 pl-5">
+              {missing.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     </main>

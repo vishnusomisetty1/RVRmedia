@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 
 import { hmac, safeEqual } from './access';
 import { findUser, type StudioUser } from './accounts';
+import { studioReady } from './setup';
 
 /**
  * Sessions for /studio.
@@ -47,6 +48,10 @@ export async function endSession(): Promise<void> {
 
 /** The signed-in photographer, or null. */
 export async function getStudioUser(): Promise<StudioUser | null> {
+  // With settings missing, nobody counts as signed in: the sign-in page
+  // explains what to set, rather than storage or signing crashing later.
+  if (!studioReady()) return null;
+
   const value = (await cookies()).get(COOKIE)?.value;
   if (!value) return null;
 
