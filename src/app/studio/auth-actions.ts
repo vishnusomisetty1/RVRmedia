@@ -2,8 +2,8 @@
 
 import { redirect } from 'next/navigation';
 
-import { authenticate } from '@/lib/client-galleries/accounts';
 import {
+  checkAdminKey,
   endSession,
   safeNext,
   startSession,
@@ -20,24 +20,14 @@ export async function loginAction(
     return { error: 'The studio is not set up on this site yet. Reload to see what is missing.' };
   }
 
-  const username = String(formData.get('username') ?? '').slice(0, 64);
-  const password = String(formData.get('password') ?? '').slice(0, 256);
-
-  let user;
-  try {
-    user = await authenticate(username, password);
-  } catch (error) {
-    console.error('Studio sign-in failed', error);
-    return { error: 'Sign-in is unavailable right now. Try again in a minute.' };
-  }
-
-  if (!user) {
+  const key = String(formData.get('key') ?? '').slice(0, 256);
+  if (!checkAdminKey(key)) {
     // Slows scripted guessing; a person won't notice.
     await new Promise((resolve) => setTimeout(resolve, 700));
-    return { error: 'Wrong username or password.' };
+    return { error: "That key isn't right." };
   }
 
-  await startSession(user);
+  await startSession();
   redirect(safeNext(formData.get('next')));
 }
 

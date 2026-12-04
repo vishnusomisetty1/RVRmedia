@@ -18,13 +18,13 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function StudioGalleriesPage() {
-  const user = await requireStudioUser('/studio');
+  await requireStudioUser('/studio');
   const galleries = await listGalleries();
   const localMode = storageMode() === 'local';
 
   return (
     <main className="min-h-screen bg-ink pb-24 pt-40">
-      <StudioBar user={user} active="galleries" />
+      <StudioBar />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <header className="mb-12">
           <p className="text-sm font-semibold uppercase tracking-[0.35em] text-orchid">
@@ -93,11 +93,6 @@ export default async function StudioGalleriesPage() {
                           </p>
                           <p className="mt-3 text-xs font-semibold uppercase tracking-[0.25em] text-orchid">
                             {gallery.photos.length} photos
-                            {gallery.createdBy ? (
-                              <span className="font-normal normal-case tracking-normal text-cream/40">
-                                {' '}· by {gallery.createdBy}
-                              </span>
-                            ) : null}
                           </p>
                         </div>
                       </Link>

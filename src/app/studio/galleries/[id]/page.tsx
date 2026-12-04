@@ -25,13 +25,13 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function ManageGalleryPage({ params }: Props) {
   const { id } = await params;
-  const user = await requireStudioUser(`/studio/galleries/${id}`);
+  await requireStudioUser(`/studio/galleries/${id}`);
   const gallery = await getGallery(id);
   if (!gallery) notFound();
 
   return (
     <main className="min-h-screen bg-ink pb-24 pt-40">
-      <StudioBar user={user} active="galleries" />
+      <StudioBar />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Link
           href="/studio"
@@ -47,7 +47,7 @@ export default async function ManageGalleryPage({ params }: Props) {
             </h1>
             <p className="mt-3 text-cream/55">
               {gallery.clientName || 'No client set'} · {gallery.photos.length}{' '}
-              photos{gallery.createdBy ? ` · created by ${gallery.createdBy}` : ''}
+              photos
             </p>
           </div>
           <a

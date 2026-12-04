@@ -19,23 +19,14 @@ Private, password-protected photo galleries for clients, one per event.
 
 ## Photographer sign-in
 
-Go to **`/studio`** (or `/studio/login`) and sign in with a username and
-password.
+Click **Photographer login** in the site footer (or go to **`/studio`**) and
+enter the **admin key**. There are no usernames: everyone on the team uses the
+same key, set as the `ADMIN_KEY` site setting.
 
-- **Owner login:** the `ADMIN_USER` / `ADMIN_PASSWORD` environment
-  variables. It always works, so the studio can't be locked out. Use it the
-  first time to create everyone else's accounts.
-- **Team accounts:** on **Team** (`/studio/team`), an owner adds each
-  photographer with their own username and password, as **Photographer**
-  (galleries only) or **Owner** (galleries + team). Owners can reset
-  passwords, change roles, and remove people. Everyone can change their own
-  password.
 - Sessions last 14 days. **Sign out** is in the studio bar at the top.
-- Removing someone, or changing their password, signs them out everywhere
-  on their next click.
-- Passwords are stored only as scrypt hashes, in `studio/accounts.json` in
-  the same bucket.
-- Each gallery records who created it ("by Vishnu").
+- Changing `ADMIN_KEY` signs every device out on its next click.
+- Wrong keys are slowed down to make guessing impractical, so pick a key that
+  isn't a dictionary word.
 
 `/studio` has its own sign-in, so the older Basic-Auth guard on `/admin` in
 `src/proxy.ts` is left as it was and isn't used by this feature.
@@ -70,7 +61,7 @@ How it works and its limits:
 
 | Variable | Purpose |
 | --- | --- |
-| `ADMIN_USER`, `ADMIN_PASSWORD` | Owner login for `/studio` |
+| `ADMIN_KEY` | The admin key for `/studio` (falls back to `ADMIN_PASSWORD` if unset) |
 | `GALLERY_SECRET` | Long random string that signs photographer sessions and client access cookies |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Cloudflare R2 bucket for the photos |
 
@@ -96,9 +87,9 @@ Uploads go from the browser directly to R2, so the bucket needs a CORS rule
 
 ## Files
 
-- `src/lib/client-galleries/`: storage (R2 or local), accounts and
+- `src/lib/client-galleries/`: storage (R2 or local), admin-key
   sessions, password hashing, access cookies, Lightroom import, photo serving
-- `src/app/studio/`: photographer sign-in, team, gallery screens and server
+- `src/app/studio/`: admin-key sign-in, gallery screens and server
   actions
 - `src/app/galleries/[id]/`: client password gate, collage, image route
 

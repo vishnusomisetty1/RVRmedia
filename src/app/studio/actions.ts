@@ -60,7 +60,7 @@ export async function createGalleryAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const user = await assertAdmin();
+  await assertAdmin();
 
   const title = text(formData, 'title', 120);
   const clientName = text(formData, 'clientName', 120);
@@ -79,7 +79,6 @@ export async function createGalleryAction(
     eventDate: optionalDate(text(formData, 'eventDate', 10)),
     downloadUrl: optionalUrl(text(formData, 'downloadUrl', 2000)),
     createdAt: new Date().toISOString(),
-    createdBy: user.name,
     ...(await hashPassword(password)),
     photos: [],
   });

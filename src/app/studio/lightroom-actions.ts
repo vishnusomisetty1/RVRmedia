@@ -49,7 +49,7 @@ function message(error: unknown): string {
 export async function createFromLightroomAction(
   formData: FormData,
 ): Promise<ImportPlan> {
-  const user = await assertAdmin();
+  await assertAdmin();
 
   const link = String(formData.get('lightroomUrl') ?? '');
   const password = String(formData.get('password') ?? '').trim().slice(0, 128);
@@ -75,7 +75,6 @@ export async function createFromLightroomAction(
     clientName: String(formData.get('clientName') ?? '').trim().slice(0, 120),
     eventDate: /^\d{4}-\d{2}-\d{2}$/.test(eventDate) ? eventDate : undefined,
     createdAt: new Date().toISOString(),
-    createdBy: user.name,
     lightroomUrl: album.shareUrl,
     ...(await hashPassword(password)),
     photos: [],

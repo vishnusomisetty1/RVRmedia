@@ -4,36 +4,51 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { hmac, safeEqual } from './access';
-import { findUser, type StudioUser } from './accounts';
 import { studioReady } from './setup';
 
 /**
- * Sessions for /studio.
+ * Photographer sign-in for /studio: one shared admin key.
  *
- * The cookie holds `username.expiry.version.signature`. The signature is an
- * HMAC over the rest, and `version` changes whenever that account's password
- * does. Every request re-loads the account, so changing a password,
- * removing a photographer, or demoting them takes effect at once, with no
- * session store to keep in sync.
+ * The key is the ADMIN_KEY site setting (ADMIN_PASSWORD also works, for
+ * the value already set before this existed). Entering it sets a signed,
+ * httpOnly cookie holding `expiry.version.signature`, where `version` is
+ * derived from the key itself. Changing the key in the site settings
+ * therefore signs every device out at once.
  */
 
 const COOKIE = 'rvr_studio';
 const SESSION_DAYS = 14;
 
-function sign(username: string, expires: number, version: string): string {
-  return hmac(`studio|${username}|${expires}|${version}`);
+export type StudioUser = { name: string };
+
+const ADMIN: StudioUser = { name: 'Admin' };
+
+export function adminKey(): string | null {
+  return process.env.ADMIN_KEY || process.env.ADMIN_PASSWORD || null;
 }
 
-export async function startSession(user: StudioUser): Promise<void> {
-  const expires = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000;
-  const value = [
-    user.username,
-    expires,
-    user.version,
-    sign(user.username, expires, user.version),
-  ].join('.');
+function keyVersion(key: string): string {
+  return hmac(`studio-key|${key}`).slice(0, 16);
+}
 
-  (await cookies()).set(COOKIE, value, {
+function sign(expires: number, version: string): string {
+  return hmac(`studio|${expires}|${version}`);
+}
+
+/** True when the entered key matches the site's admin key. */
+export function checkAdminKey(input: string): boolean {
+  const key = adminKey();
+  return Boolean(key) && safeEqual(input, key!);
+}
+
+export async function startSession(): Promise<void> {
+  const key = adminKey();
+  if (!key) throw new Error('No admin key is set.');
+
+  const expires = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000;
+  const version = keyVersion(key);
+
+  (await cookies()).set(COOKIE, `${expires}.${version}.${sign(expires, version)}`, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
@@ -46,29 +61,24 @@ export async function endSession(): Promise<void> {
   (await cookies()).set(COOKIE, '', { path: '/', maxAge: 0 });
 }
 
-/** The signed-in photographer, or null. */
+/** The signed-in admin, or null. */
 export async function getStudioUser(): Promise<StudioUser | null> {
   // With settings missing, nobody counts as signed in: the sign-in page
   // explains what to set, rather than storage or signing crashing later.
   if (!studioReady()) return null;
 
+  const key = adminKey();
   const value = (await cookies()).get(COOKIE)?.value;
-  if (!value) return null;
+  if (!key || !value) return null;
 
-  // Usernames may contain dots, so read the three fixed fields off the end.
-  const parts = value.split('.');
-  if (parts.length < 4) return null;
-  const signature = parts.pop()!;
-  const version = parts.pop()!;
-  const expires = Number(parts.pop());
-  const username = parts.join('.');
-
+  const [rawExpires, version, signature] = value.split('.');
+  const expires = Number(rawExpires);
+  if (!version || !signature) return null;
   if (!Number.isFinite(expires) || expires < Date.now()) return null;
-  if (!safeEqual(signature, sign(username, expires, version))) return null;
+  if (!safeEqual(version, keyVersion(key))) return null;
+  if (!safeEqual(signature, sign(expires, version))) return null;
 
-  const user = await findUser(username);
-  if (!user || !safeEqual(user.version, version)) return null;
-  return user;
+  return ADMIN;
 }
 
 /** For pages: sends signed-out visitors to the sign-in screen. */
@@ -84,12 +94,6 @@ export async function requireStudioUser(next = '/studio'): Promise<StudioUser> {
 export async function assertAdmin(): Promise<StudioUser> {
   const user = await getStudioUser();
   if (!user) throw new Error('Not signed in.');
-  return user;
-}
-
-export async function assertOwner(): Promise<StudioUser> {
-  const user = await assertAdmin();
-  if (user.role !== 'owner') throw new Error('Only owners can do that.');
   return user;
 }
 

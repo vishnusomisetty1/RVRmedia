@@ -13,8 +13,8 @@ import { isR2Configured } from '@/lib/r2';
 export function missingSetup(): string[] {
   const missing: string[] = [];
 
-  if (!process.env.ADMIN_USER || !process.env.ADMIN_PASSWORD) {
-    missing.push('ADMIN_USER and ADMIN_PASSWORD: the owner login');
+  if (!process.env.ADMIN_KEY && !process.env.ADMIN_PASSWORD) {
+    missing.push('ADMIN_KEY: the admin key photographers enter to sign in');
   }
 
   if (process.env.NODE_ENV === 'production') {
