@@ -3,6 +3,43 @@ import Link from 'next/link';
 import Reveal from './Reveal';
 import RevealText from './RevealText';
 
+function InstagramIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function EmailIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </svg>
+  );
+}
+
 // Each inner array is one row of portraits.
 const TEAM_ROWS = [
   [
@@ -103,17 +140,21 @@ export default function Team() {
               </Link>
               <a
                 href="mailto:rvr.mediaco@gmail.com"
-                className="inline-flex rounded-full border border-orchid/35 px-6 py-3 text-sm font-semibold text-cream/90 transition-colors hover:border-orchid/70 hover:bg-orchid/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-orchid/40"
+                aria-label="Email RVR Media at rvr.mediaco@gmail.com"
+                className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(45deg,#0b57d0_0%,#1a73e8_50%,#4c8df6_100%)] px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(26,115,232,0.35)] transition-transform duration-300 hover:-translate-y-0.5 hover:scale-[1.03] focus:outline-none focus-visible:ring-4 focus-visible:ring-orchid/50"
               >
+                <EmailIcon />
                 rvr.mediaco@gmail.com
               </a>
               <a
                 href="https://www.instagram.com/rvr_mediaco/profilecard"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex rounded-full border border-orchid/35 px-6 py-3 text-sm font-semibold text-cream/90 transition-colors hover:border-orchid/70 hover:bg-orchid/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-orchid/40"
+                aria-label="Follow RVR Media on Instagram, @rvr_mediaco"
+                className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(45deg,#f58529_0%,#dd2a7b_45%,#8134af_75%,#515bd4_100%)] px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(221,42,123,0.35)] transition-transform duration-300 hover:-translate-y-0.5 hover:scale-[1.03] focus:outline-none focus-visible:ring-4 focus-visible:ring-orchid/50"
               >
-                Instagram @rvr_mediaco
+                <InstagramIcon />
+                @rvr_mediaco
               </a>
             </div>
           </div>

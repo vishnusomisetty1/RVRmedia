@@ -1,10 +1,11 @@
 'use client';
 
 import Image from 'next/image';
-import { useMemo, useSyncExternalStore } from 'react';
+import type { CSSProperties } from 'react';
 
 import type { GalleryItem } from '@/lib/gallery';
 import { formatTitle, Lightbox, useLightbox } from './Lightbox';
+import { useInView } from './useInView';
 
 type GalleryGridProps = {
   items: GalleryItem[];
@@ -12,93 +13,34 @@ type GalleryGridProps = {
 
 const DEFAULT_ASPECT_RATIO = 4 / 5;
 
-// Matches Tailwind's sm (640px) and lg (1024px) breakpoints.
-const COLUMN_QUERIES = [
-  { query: '(min-width: 1024px)', columns: 3 },
-  { query: '(min-width: 640px)', columns: 2 },
-];
-
-function subscribeToColumnCount(onChange: () => void) {
-  const lists = COLUMN_QUERIES.map(({ query }) => window.matchMedia(query));
-  lists.forEach((list) => list.addEventListener('change', onChange));
-
-  return () =>
-    lists.forEach((list) => list.removeEventListener('change', onChange));
-}
-
-function getColumnCount() {
-  return (
-    COLUMN_QUERIES.find(({ query }) => window.matchMedia(query).matches)
-      ?.columns ?? 1
-  );
-}
-
-function useColumnCount() {
-  return useSyncExternalStore(subscribeToColumnCount, getColumnCount, () => 3);
-}
-
-// Places each photo, in order, into the currently shortest column so the
-// layout stays balanced while reading left-to-right like the lightbox order.
-function buildMasonryColumns(items: GalleryItem[], columnCount: number) {
-  const columns: number[][] = Array.from({ length: columnCount }, () => []);
-  const heights = new Array<number>(columnCount).fill(0);
-
-  items.forEach((item, index) => {
-    const shortest = heights.indexOf(Math.min(...heights));
-    columns[shortest].push(index);
-    heights[shortest] += 1 / getAspectRatioValue(item);
-  });
-
-  return columns;
-}
-
 function getAspectRatioValue(item: GalleryItem) {
   return item.width && item.height
     ? item.width / item.height
     : DEFAULT_ASPECT_RATIO;
 }
 
-function getAspectRatio(item: GalleryItem) {
-  return item.width && item.height ? `${item.width} / ${item.height}` : '4 / 5';
-}
-
+/**
+ * Lightroom-style justified rows, done in CSS: every card grows in
+ * proportion to its own aspect ratio, so all photos on a row end up the same
+ * height while keeping their shape. --row-h is the height a row aims for
+ * before it is stretched to fill the width; the spacer at the end soaks up
+ * the leftover space on the last row so it isn't blown up.
+ */
 export default function GalleryGrid({ items }: GalleryGridProps) {
   const { activeIndex, open, close, step } = useLightbox(items.length);
-  const columnCount = useColumnCount();
-  const columns = useMemo(
-    () => buildMasonryColumns(items, columnCount),
-    [items, columnCount],
-  );
 
   return (
     <>
-      <div className="flex items-start gap-4">
-        {columns.map((column, columnIndex) => (
-          <div key={columnIndex} className="flex min-w-0 flex-1 flex-col gap-4">
-            {column.map((index) => {
-              const item = items[index];
-
-              return (
-                <article
-                  key={item.src}
-                  className="gallery-card group overflow-hidden rounded-lg bg-black shadow-[0_18px_70px_rgba(0,0,0,0.12)]"
-                  style={{ animationDelay: `${index * 70}ms` }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => open(index)}
-                    className="relative block w-full cursor-zoom-in overflow-hidden text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-orchid/40"
-                    style={{ aspectRatio: getAspectRatio(item) }}
-                    aria-label={`Open ${formatTitle(item.name)} preview`}
-                  >
-                    <GalleryMedia item={item} priority={index < 3} />
-                    <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/35" />
-                  </button>
-                </article>
-              );
-            })}
-          </div>
+      <div className="gallery-justified flex flex-wrap gap-2 [--row-h:110px] sm:gap-3 sm:[--row-h:240px] lg:[--row-h:320px]">
+        {items.map((item, index) => (
+          <GalleryCard
+            key={item.src}
+            item={item}
+            index={index}
+            onOpen={() => open(index)}
+          />
         ))}
+        <div aria-hidden className="h-0 grow-[1000000] basis-0" />
       </div>
 
       {activeIndex !== null && items[activeIndex] ? (
@@ -110,6 +52,48 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
         />
       ) : null}
     </>
+  );
+}
+
+function GalleryCard({
+  item,
+  index,
+  onOpen,
+}: {
+  item: GalleryItem;
+  index: number;
+  onOpen: () => void;
+}) {
+  const { ref, isVisible } = useInView<HTMLElement>();
+  const ratio = getAspectRatioValue(item);
+
+  return (
+    <article
+      ref={ref}
+      className={`gallery-card group relative min-w-0 overflow-hidden rounded-lg ${
+        isVisible ? 'is-visible' : ''
+      }`}
+      style={
+        {
+          flexGrow: ratio,
+          flexBasis: `calc(var(--row-h) * ${ratio})`,
+          aspectRatio: String(ratio),
+          // Photos that arrive together wipe in one after another.
+          '--wipe-delay': `${(index % 4) * 90}ms`,
+        } as CSSProperties
+      }
+    >
+      <button
+        type="button"
+        onClick={onOpen}
+        className="absolute inset-0 block w-full cursor-zoom-in overflow-hidden bg-black text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-orchid/60"
+        aria-label={`Open ${formatTitle(item.name)} preview`}
+      >
+        <div className="gallery-drift absolute inset-0">
+          <GalleryMedia item={item} priority={index < 3} />
+        </div>
+      </button>
+    </article>
   );
 }
 
@@ -139,7 +123,7 @@ function GalleryMedia({
         alt={formatTitle(item.name)}
         fill
         priority={priority}
-        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+        sizes="(min-width: 1024px) 45vw, (min-width: 640px) 60vw, 100vw"
         className="object-cover transition-transform duration-500 group-hover:scale-105"
       />
     );
