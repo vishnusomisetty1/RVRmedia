@@ -29,6 +29,10 @@ const categories = [
     id: 'commercial',
     folder: 'commercial',
   },
+  {
+    id: 'sports',
+    folder: 'sports',
+  },
 ];
 
 const imageExtensions = new Set([

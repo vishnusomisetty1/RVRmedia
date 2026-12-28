@@ -23,6 +23,12 @@ export const PORTFOLIO_CATEGORIES = [
     folder: 'commercial',
     coverImageName: 'DSC09906',
   },
+  {
+    id: 'sports',
+    title: 'Sports',
+    folder: 'sports',
+    coverImageName: 'volleyball-dig',
+  },
 ] as const;
 
 export type PortfolioCategoryId = (typeof PORTFOLIO_CATEGORIES)[number]['id'];

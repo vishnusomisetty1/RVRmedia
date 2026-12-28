@@ -30,6 +30,12 @@ const SERVICES = [
     description:
       'Venues, restaurants, food and drinks, products, and promo shoots for businesses that need content that sells.',
   },
+  {
+    title: 'Sports',
+    category: 'sports',
+    description:
+      'Games, tournaments, team photos, and athlete highlights captured with fast action shots and hype-ready edits.',
+  },
 ];
 
 export default function Services() {
@@ -46,7 +52,7 @@ export default function Services() {
           text="What We Shoot"
           className="mb-14 text-center font-display text-4xl font-normal text-cream md:text-6xl"
         />
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
           {SERVICES.map((service, index) => (
             <Reveal key={service.title} delay={index * 110}>
               <Link

@@ -259,5 +259,61 @@
     "width": 2400,
     "height": 1600,
     "shoot": "2026-10-09"
+  },
+  {
+    "name": "volleyball-attack",
+    "src": "/gallery/sports/volleyball-attack.jpg",
+    "type": "image",
+    "category": "sports",
+    "width": 1754,
+    "height": 1662
+  },
+  {
+    "name": "volleyball-dig",
+    "src": "/gallery/sports/volleyball-dig.jpg",
+    "type": "image",
+    "category": "sports",
+    "width": 1206,
+    "height": 1115
+  },
+  {
+    "name": "volleyball-pass",
+    "src": "/gallery/sports/volleyball-pass.jpg",
+    "type": "image",
+    "category": "sports",
+    "width": 2048,
+    "height": 1452
+  },
+  {
+    "name": "volleyball-serve",
+    "src": "/gallery/sports/volleyball-serve.jpg",
+    "type": "image",
+    "category": "sports",
+    "width": 1440,
+    "height": 2048
+  },
+  {
+    "name": "volleyball-set",
+    "src": "/gallery/sports/volleyball-set.jpg",
+    "type": "image",
+    "category": "sports",
+    "width": 1500,
+    "height": 2048
+  },
+  {
+    "name": "volleyball-spike",
+    "src": "/gallery/sports/volleyball-spike.jpg",
+    "type": "image",
+    "category": "sports",
+    "width": 2048,
+    "height": 1625
+  },
+  {
+    "name": "volleyball-team",
+    "src": "/gallery/sports/volleyball-team.jpg",
+    "type": "image",
+    "category": "sports",
+    "width": 2048,
+    "height": 1406
   }
 ]
