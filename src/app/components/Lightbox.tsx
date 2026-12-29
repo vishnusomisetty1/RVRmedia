@@ -1,7 +1,14 @@
 'use client';
 
 import Image from 'next/image';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from 'react';
+import { createPortal } from 'react-dom';
 
 import type { GalleryItem } from '@/lib/gallery';
 
@@ -81,14 +88,16 @@ export function Lightbox({
       ].filter((neighbour) => neighbour !== item && isStillImage(neighbour))
     : [];
 
-  return (
+  // Rendered on the body: inside an animated (transformed) section, `fixed`
+  // would size the viewer to that section and push Close off the screen.
+  return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 sm:p-8"
       role="dialog"
       aria-modal="true"
       aria-label={`${formatTitle(item.name)} preview`}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
+      onClick={(event) => {
+        if (isOutsidePhoto(event)) {
           onClose();
         }
       }}
@@ -201,7 +210,31 @@ export function Lightbox({
           />
         ))}
       </div>
-    </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** Whether a click landed on the dark area rather than a photo or control. */
+function isOutsidePhoto(event: MouseEvent<HTMLElement>) {
+  const target = event.target as HTMLElement;
+
+  if (!(target instanceof HTMLImageElement)) {
+    return target === event.currentTarget || target.tagName === 'DIV';
+  }
+
+  // The image element fills the viewer, with empty bands around the photo.
+  const box = target.getBoundingClientRect();
+  const scale = Math.min(
+    box.width / target.naturalWidth,
+    box.height / target.naturalHeight,
+  );
+  const fromCenterX = Math.abs(event.clientX - (box.left + box.width / 2));
+  const fromCenterY = Math.abs(event.clientY - (box.top + box.height / 2));
+
+  return (
+    fromCenterX > (target.naturalWidth * scale) / 2 ||
+    fromCenterY > (target.naturalHeight * scale) / 2
   );
 }
 

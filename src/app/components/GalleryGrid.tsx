@@ -94,6 +94,8 @@ function GalleryMedia({
   item: GalleryItem;
   priority?: boolean;
 }) {
+  const ratio = getAspectRatioValue(item);
+
   if (item.type === 'video') {
     return (
       <video
@@ -114,7 +116,9 @@ function GalleryMedia({
         alt={formatTitle(item.name)}
         fill
         priority={priority}
-        sizes="(min-width: 1024px) 45vw, (min-width: 640px) 60vw, 100vw"
+        // Rows stretch up to about 1.7x --row-h, and the drift and hover
+        // effects enlarge photos a little more, so ask for enough pixels.
+        sizes={`(min-width: 1024px) ${Math.round(ratio * 620)}px, (min-width: 640px) ${Math.round(ratio * 465)}px, 100vw`}
         className="object-cover transition-transform duration-500 group-hover:scale-105"
       />
     );

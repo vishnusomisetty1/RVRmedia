@@ -17,10 +17,10 @@ body {
   transition: opacity 350ms ease;
 }
 
-/* Spotlight: hovering one photo dims the rest of the set. */
+/* The photo under the cursor dims; the rest stay bright. */
 @media (hover: hover) {
-  .gallery-justified:hover .gallery-card:not(:hover) {
-    opacity: 0.4;
+  .gallery-card:hover {
+    opacity: 0.6;
   }
 }
 
@@ -180,7 +180,9 @@ body {
 
 .reveal.is-visible {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: none;
+  /* Keeping the layer around would leave some browsers drawing it blurry. */
+  will-change: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

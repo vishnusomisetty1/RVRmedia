@@ -12,7 +12,8 @@ import {
 } from '../upload-helpers';
 import type { Crop } from './crop';
 
-const THUMB_WIDTH = 1200;
+// Wide enough for the biggest grid photos on a high-resolution screen.
+const THUMB_WIDTH = 1800;
 const CONCURRENCY = 3;
 
 /**

@@ -15,7 +15,7 @@ import { getBucket, getR2, isR2Configured } from './r2';
 
 // Outside galleries/, so the bucket's 30-day delete rule never touches it.
 //   portfolio/portfolio.json   what was added and hidden
-//   portfolio/thumb/<file>     ~1200px grid images
+//   portfolio/thumb/<file>     ~1800px grid images (1200px for the earliest)
 //   portfolio/full/<file>      ~2048px viewer images
 const INDEX_KEY = 'portfolio/portfolio.json';
 const SAVE_ATTEMPTS = 5;
