@@ -7,7 +7,6 @@ export const OCCASIONS = [
   'Sweet Sixteen',
   'Graduation Party',
   'Engagement Party',
-  'Wedding Reception',
   'Anniversary Party',
 ] as const;
 

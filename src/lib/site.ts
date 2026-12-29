@@ -41,7 +41,6 @@ const localBusinessJsonLd = {
   sameAs: [INSTAGRAM_URL],
   knowsAbout: [
     'Event photography',
-    'Wedding reception photography',
     'Graduation photography',
     'Portrait photography',
     'Videography',
