@@ -64,7 +64,7 @@ export default function GalleryUploader() {
         disabled={uploading}
         required
         maxLength={120}
-        placeholder="Smith Wedding"
+        placeholder="Smith Graduation"
         className="mt-2 w-full rounded-lg border border-cream/20 bg-ink px-4 py-3 text-cream placeholder:text-cream/40 focus:border-orchid focus:outline-none"
       />
 
