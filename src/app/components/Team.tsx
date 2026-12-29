@@ -56,7 +56,7 @@ export default function Team() {
   return (
     <section id="about" className="scroll-mt-16 bg-ink py-24">
       <div className="site-container">
-        <Reveal className="mb-3 text-center lg:text-left">
+        <Reveal className="mb-3 text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.35em] text-orchid">
             About
           </p>
@@ -64,17 +64,17 @@ export default function Team() {
         <RevealText
           as="h2"
           text="Meet RVR Media"
-          className="mb-14 text-center font-display text-4xl font-normal text-cream md:text-6xl lg:text-left xl:text-7xl"
+          className="mb-14 text-center font-display text-4xl font-normal text-cream md:text-6xl"
         />
 
-        <div className="mb-12 grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">
+        <div className="mx-auto mb-12 grid max-w-5xl grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">
           {TEAM.map((member, index) => (
             <Reveal
               key={member.name}
               delay={index * 140}
               className="flex flex-col items-center"
             >
-              <div className="group mb-5 h-36 w-36 overflow-hidden rounded-full border border-orchid/40 p-1 transition-all duration-500 hover:border-orchid md:h-[clamp(11rem,19vw,24rem)] md:w-[clamp(11rem,19vw,24rem)]">
+              <div className="group mb-5 h-36 w-36 overflow-hidden rounded-full border border-orchid/40 p-1 transition-all duration-500 hover:border-orchid md:h-[clamp(10rem,12vw,14rem)] md:w-[clamp(10rem,12vw,14rem)]">
                 <Image
                   src={member.photo}
                   alt={member.name}
@@ -87,7 +87,7 @@ export default function Team() {
                 as="h3"
                 text={member.name}
                 delay={index * 140}
-                className="text-center font-display text-2xl font-normal text-cream lg:text-3xl"
+                className="text-center font-display text-2xl font-normal text-cream"
               />
             </Reveal>
           ))}
