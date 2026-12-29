@@ -9,7 +9,7 @@ export default function PasswordForm({
     <main className="flex min-h-screen items-center justify-center bg-ink px-6 py-28">
       <form
         method="post"
-        action={`/g/${token}/unlock`}
+        action={`/private/${token}/unlock`}
         className="w-full max-w-sm"
       >
         <h1 className="font-display text-4xl text-cream">

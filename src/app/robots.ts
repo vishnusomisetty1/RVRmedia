@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       // Client galleries are private links and the admin area is staff only;
       // neither should ever surface in search results.
-      disallow: ['/admin', '/g/'],
+      disallow: ['/admin', '/private/', '/g/'],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

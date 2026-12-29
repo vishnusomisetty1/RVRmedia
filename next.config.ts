@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
         destination: '/portfolio',
         permanent: true,
       },
+      // Client galleries first lived at /g/<token>.
+      {
+        source: '/g/:path*',
+        destination: '/private/:path*',
+        permanent: true,
+      },
     ];
   },
 };

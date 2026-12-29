@@ -29,7 +29,7 @@ export async function POST(request: Request, { params }: Params) {
 
   const response = new NextResponse(null, {
     status: 303,
-    headers: { Location: `/g/${token}${correct ? '' : '?wrong=1'}` },
+    headers: { Location: `/private/${token}${correct ? '' : '?wrong=1'}` },
   });
 
   if (correct && meta.passwordHash) {
@@ -37,7 +37,7 @@ export async function POST(request: Request, { params }: Params) {
       unlockCookieName(token),
       unlockCookieValue(token, meta.passwordHash),
       {
-        path: `/g/${token}`,
+        path: `/private/${token}`,
         expires: new Date(meta.expiresAt),
         httpOnly: true,
         sameSite: 'lax',

@@ -10,7 +10,7 @@ export default function CopyLink({ token }: { token: string }) {
       type="button"
       onClick={async () => {
         await navigator.clipboard.writeText(
-          `${window.location.origin}/g/${token}`,
+          `${window.location.origin}/private/${token}`,
         );
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);

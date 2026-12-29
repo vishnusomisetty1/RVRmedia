@@ -57,7 +57,7 @@ export default function GalleryList({ galleries }: { galleries: Row[] }) {
             >
               <div className="min-w-0">
                 <a
-                  href={`/g/${gallery.token}`}
+                  href={`/private/${gallery.token}`}
                   target="_blank"
                   className="break-words font-semibold text-cream hover:text-orchid"
                 >

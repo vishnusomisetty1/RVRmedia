@@ -56,7 +56,7 @@ export default async function ClientGalleryPage({
   }
 
   const items = gallery.photos.map(({ file, width, height }): GalleryItem => {
-    const src = `/g/${token}/i/${file}`;
+    const src = `/private/${token}/i/${file}`;
 
     return {
       name: file.replace(/\.[^.]+$/, ''),
@@ -91,7 +91,7 @@ export default async function ClientGalleryPage({
             </p>
           </div>
           <a
-            href={`/g/${token}/download`}
+            href={`/private/${token}/download`}
             download
             className="shrink-0 rounded-full bg-violet px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-cream transition-colors hover:bg-violet-dark"
           >
