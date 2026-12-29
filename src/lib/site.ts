@@ -33,7 +33,7 @@ const localBusinessJsonLd = {
   email: CONTACT_EMAIL,
   image: `${SITE_URL}/gallery/events/_DSC9302.jpg`,
   description:
-    'Event, portrait, and candid lifestyle photography and videography serving all of New Jersey.',
+    'Event, portrait, commercial, and sports photography and videography serving all of New Jersey.',
   areaServed: {
     '@type': 'State',
     name: 'New Jersey',

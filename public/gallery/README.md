@@ -4,7 +4,6 @@ Drag website photos into these folders:
 
 - `events`
 - `portraits`
-- `creative`
 - `commercial`
 
 The site reads these folders automatically when it builds. After adding new

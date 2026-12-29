@@ -23,7 +23,7 @@ export default async function Gallery() {
             Portfolio
           </p>
           <h2 className="mt-3 font-display text-4xl font-normal text-cream md:text-6xl">
-            Events, Portraits, Candid, Commercial, and Sports
+            Events, Portraits, Commercial, and Sports
           </h2>
         </Reveal>
 

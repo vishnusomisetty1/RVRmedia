@@ -13,11 +13,6 @@ export const PORTFOLIO_CATEGORIES = [
     coverImageName: '_DSC9770',
   },
   {
-    id: 'creative',
-    title: 'Candid / Lifestyle',
-    folder: 'creative',
-  },
-  {
     id: 'commercial',
     title: 'Commercial',
     folder: 'commercial',

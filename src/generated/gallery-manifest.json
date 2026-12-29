@@ -90,42 +90,6 @@
     "shoot": "2026-10-09"
   },
   {
-    "name": "_DSC0171-2",
-    "src": "/gallery/creative/_DSC0171-2.jpg",
-    "type": "image",
-    "category": "creative",
-    "width": 2400,
-    "height": 1600,
-    "shoot": "2026-05-17"
-  },
-  {
-    "name": "_DSC0661",
-    "src": "/gallery/creative/_DSC0661.jpg",
-    "type": "image",
-    "category": "creative",
-    "width": 2400,
-    "height": 1600,
-    "shoot": "2026-05-17"
-  },
-  {
-    "name": "_DSC0838",
-    "src": "/gallery/creative/_DSC0838.jpg",
-    "type": "image",
-    "category": "creative",
-    "width": 2400,
-    "height": 1600,
-    "shoot": "2026-05-17"
-  },
-  {
-    "name": "_DSC0884",
-    "src": "/gallery/creative/_DSC0884.jpg",
-    "type": "image",
-    "category": "creative",
-    "width": 2400,
-    "height": 1600,
-    "shoot": "2026-05-17"
-  },
-  {
     "name": "_DSC1671",
     "src": "/gallery/events/_DSC1671.jpg",
     "type": "image",
@@ -171,6 +135,24 @@
     "shoot": "2026-04-17"
   },
   {
+    "name": "_DSC0171-2",
+    "src": "/gallery/portraits/_DSC0171-2.jpg",
+    "type": "image",
+    "category": "portraits",
+    "width": 2400,
+    "height": 1600,
+    "shoot": "2026-05-17"
+  },
+  {
+    "name": "_DSC0661",
+    "src": "/gallery/portraits/_DSC0661.jpg",
+    "type": "image",
+    "category": "portraits",
+    "width": 2400,
+    "height": 1600,
+    "shoot": "2026-05-17"
+  },
+  {
     "name": "_DSC0794",
     "src": "/gallery/portraits/_DSC0794.jpg",
     "type": "image",
@@ -180,8 +162,26 @@
     "shoot": "2026-05-17"
   },
   {
+    "name": "_DSC0838",
+    "src": "/gallery/portraits/_DSC0838.jpg",
+    "type": "image",
+    "category": "portraits",
+    "width": 2400,
+    "height": 1600,
+    "shoot": "2026-05-17"
+  },
+  {
     "name": "_DSC0843",
     "src": "/gallery/portraits/_DSC0843.jpg",
+    "type": "image",
+    "category": "portraits",
+    "width": 2400,
+    "height": 1600,
+    "shoot": "2026-05-17"
+  },
+  {
+    "name": "_DSC0884",
+    "src": "/gallery/portraits/_DSC0884.jpg",
     "type": "image",
     "category": "portraits",
     "width": 2400,

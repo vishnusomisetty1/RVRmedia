@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: '%s | RVR Media',
   },
   description:
-    'Photo and video coverage for events, portraits, and creative lifestyle shoots across New Jersey.',
+    'Photo and video coverage for events, portraits, businesses, and sports across New Jersey.',
   alternates: {
     canonical: '/',
   },
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: 'RVR Media',
     description:
-      'Photo and video coverage for events, portraits, and creative lifestyle shoots.',
+      'Photo and video coverage for events, portraits, businesses, and sports.',
     siteName: 'RVR Media',
   },
   twitter: {
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     card: 'summary',
     title: 'RVR Media',
     description:
-      'Photo and video coverage for events, portraits, and creative lifestyle shoots.',
+      'Photo and video coverage for events, portraits, businesses, and sports.',
   },
 };
 

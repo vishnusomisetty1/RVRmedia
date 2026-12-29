@@ -22,10 +22,6 @@ const categories = [
     folder: 'portraits',
   },
   {
-    id: 'creative',
-    folder: 'creative',
-  },
-  {
     id: 'commercial',
     folder: 'commercial',
   },
