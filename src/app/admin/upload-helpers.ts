@@ -1,4 +1,7 @@
+import { FULL, type Crop } from './portfolio/crop';
+
 const VIEWER_SIZE = 2048;
+const PREVIEW_SIZE = 400;
 const ATTEMPTS = 4;
 
 export type OnProgress = (fraction: number) => void;
@@ -16,18 +19,8 @@ export function trackProgress(total: number, onProgress: OnProgress) {
 }
 
 /** Makes the viewer and grid copies, which drop all camera metadata. */
-export async function resize(file: File, thumbWidth: number) {
-  let bitmap: ImageBitmap;
-
-  try {
-    bitmap = await createImageBitmap(file);
-  } catch {
-    throw new Error(`${file.name} could not be opened as a photo.`);
-  }
-
-  const scale = Math.min(1, VIEWER_SIZE / Math.max(bitmap.width, bitmap.height));
-  const large = draw(bitmap, bitmap.width * scale, bitmap.height * scale);
-  bitmap.close();
+export async function resize(file: File, thumbWidth: number, crop?: Crop) {
+  const large = await drawFile(file, VIEWER_SIZE, crop);
   const thumbScale = Math.min(1, thumbWidth / large.width);
   const small = draw(large, large.width * thumbScale, large.height * thumbScale);
 
@@ -39,13 +32,66 @@ export async function resize(file: File, thumbWidth: number) {
   };
 }
 
-function draw(source: ImageBitmap | HTMLCanvasElement, width: number, height: number) {
+let previews: Promise<unknown> = Promise.resolve();
+
+/**
+ * A small copy for the screen. Made one at a time, because every full-size
+ * photo takes about 100 MB of memory while it is open.
+ */
+export function makePreview(
+  file: File,
+  crop: Crop | undefined,
+  isWanted: () => boolean,
+): Promise<Blob | null> {
+  const preview = previews.then(async () =>
+    isWanted()
+      ? toJpeg(await drawFile(file, PREVIEW_SIZE, crop), 0.8)
+      : null,
+  );
+  previews = preview.catch(() => {});
+  return preview;
+}
+
+/** Draws a photo, or the cropped part of it, no larger than maxSize. */
+async function drawFile(file: File, maxSize: number, crop: Crop = FULL) {
+  let bitmap: ImageBitmap;
+
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error(`${file.name} could not be opened as a photo.`);
+  }
+
+  const width = bitmap.width * crop.width;
+  const height = bitmap.height * crop.height;
+  const scale = Math.min(1, maxSize / Math.max(width, height));
+  const canvas = draw(bitmap, width * scale, height * scale, crop);
+  bitmap.close();
+  return canvas;
+}
+
+function draw(
+  source: ImageBitmap | HTMLCanvasElement,
+  width: number,
+  height: number,
+  crop: Crop = FULL,
+) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(width));
   canvas.height = Math.max(1, Math.round(height));
   const context = canvas.getContext('2d')!;
   context.imageSmoothingQuality = 'high';
-  context.drawImage(source, 0, 0, canvas.width, canvas.height);
+  context.drawImage(
+    source,
+    source.width * crop.x,
+    source.height * crop.y,
+    source.width * crop.width,
+    source.height * crop.height,
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
   return canvas;
 }
 

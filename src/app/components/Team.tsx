@@ -141,7 +141,7 @@ export default function Team() {
               <a
                 href="mailto:rvr.mediaco@gmail.com"
                 aria-label="Email RVR Media at rvr.mediaco@gmail.com"
-                className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(45deg,#0b57d0_0%,#1a73e8_50%,#4c8df6_100%)] px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(26,115,232,0.35)] transition-transform duration-300 hover:-translate-y-0.5 hover:scale-[1.03] focus:outline-none focus-visible:ring-4 focus-visible:ring-orchid/50"
+                className="inline-flex items-center gap-2 rounded-full bg-violet px-6 py-3 text-sm font-semibold text-cream transition-colors hover:bg-violet-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-orchid/40"
               >
                 <EmailIcon />
                 rvr.mediaco@gmail.com
@@ -151,7 +151,7 @@ export default function Team() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Follow RVR Media on Instagram, @rvr_mediaco"
-                className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(45deg,#f58529_0%,#dd2a7b_45%,#8134af_75%,#515bd4_100%)] px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(221,42,123,0.35)] transition-transform duration-300 hover:-translate-y-0.5 hover:scale-[1.03] focus:outline-none focus-visible:ring-4 focus-visible:ring-orchid/50"
+                className="inline-flex items-center gap-2 rounded-full bg-violet px-6 py-3 text-sm font-semibold text-cream transition-colors hover:bg-violet-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-orchid/40"
               >
                 <InstagramIcon />
                 @rvr_mediaco

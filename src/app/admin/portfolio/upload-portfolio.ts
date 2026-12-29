@@ -10,6 +10,7 @@ import {
   withRetry,
   type OnProgress,
 } from '../upload-helpers';
+import type { Crop } from './crop';
 
 const THUMB_WIDTH = 1200;
 const CONCURRENCY = 3;
@@ -21,6 +22,7 @@ const CONCURRENCY = 3;
 export async function uploadToPortfolio(
   category: PortfolioCategoryId,
   files: File[],
+  crops: ReadonlyMap<File, Crop>,
   onProgress: OnProgress,
 ): Promise<void> {
   const batch = crypto.randomUUID();
@@ -42,6 +44,7 @@ export async function uploadToPortfolio(
         const { full, thumb, width, height } = await resize(
           original,
           THUMB_WIDTH,
+          crops.get(original),
         );
 
         sent.push(file);

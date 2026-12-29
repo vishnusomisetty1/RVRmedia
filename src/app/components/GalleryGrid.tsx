@@ -1,11 +1,9 @@
 'use client';
 
 import Image from 'next/image';
-import type { CSSProperties } from 'react';
 
 import type { GalleryItem } from '@/lib/gallery';
 import { formatTitle, Lightbox, useLightbox } from './Lightbox';
-import { useInView } from './useInView';
 
 type GalleryGridProps = {
   items: GalleryItem[];
@@ -64,24 +62,16 @@ function GalleryCard({
   index: number;
   onOpen: () => void;
 }) {
-  const { ref, isVisible } = useInView<HTMLElement>();
   const ratio = getAspectRatioValue(item);
 
   return (
     <article
-      ref={ref}
-      className={`gallery-card group relative min-w-0 overflow-hidden rounded-lg ${
-        isVisible ? 'is-visible' : ''
-      }`}
-      style={
-        {
-          flexGrow: ratio,
-          flexBasis: `calc(var(--row-h) * ${ratio})`,
-          aspectRatio: String(ratio),
-          // Photos that arrive together wipe in one after another.
-          '--wipe-delay': `${(index % 4) * 90}ms`,
-        } as CSSProperties
-      }
+      className="gallery-card group relative min-w-0 overflow-hidden rounded-lg"
+      style={{
+        flexGrow: ratio,
+        flexBasis: `calc(var(--row-h) * ${ratio})`,
+        aspectRatio: String(ratio),
+      }}
     >
       <button
         type="button"

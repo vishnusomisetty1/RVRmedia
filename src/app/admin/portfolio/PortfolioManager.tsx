@@ -9,6 +9,8 @@ import type { GalleryItem, PortfolioCategoryId } from '@/lib/gallery';
 import { callAdmin } from '../api-client';
 import PhotoPicker from '../PhotoPicker';
 import UploadProgress from '../UploadProgress';
+import type { Crop } from './crop';
+import CropPreviews from './CropPreviews';
 import { uploadToPortfolio } from './upload-portfolio';
 
 type Photo = { item: GalleryItem; hidden: boolean };
@@ -29,6 +31,7 @@ export default function PortfolioManager({
   const router = useRouter();
   const [category, setCategory] = useState(categories[0].id);
   const [files, setFiles] = useState<File[]>([]);
+  const [crops, setCrops] = useState<ReadonlyMap<File, Crop>>(new Map());
   const [status, setStatus] = useState<Status>({ step: 'idle' });
   const [busySrc, setBusySrc] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -45,7 +48,7 @@ export default function PortfolioManager({
     setStatus({ step: 'uploading', fraction: 0 });
 
     try {
-      await uploadToPortfolio(category, files, (fraction) =>
+      await uploadToPortfolio(category, files, crops, (fraction) =>
         setStatus({ step: 'uploading', fraction }),
       );
       setStatus({
@@ -116,10 +119,17 @@ export default function PortfolioManager({
           files={files}
           onChange={(chosen) => {
             setFiles(chosen);
+            setCrops(new Map());
             setStatus({ step: 'idle' });
           }}
           disabled={uploading}
           prompt={`Drop ${title} photos here, or click to choose`}
+        />
+        <CropPreviews
+          files={files}
+          crops={crops}
+          onChange={setCrops}
+          disabled={uploading}
         />
 
         {uploading ? (
