@@ -17,12 +17,12 @@ export default async function Gallery() {
 
   return (
     <section id="portfolio" className="bg-ink py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="mb-12 text-center">
+      <div className="site-container">
+        <Reveal className="mb-12 text-center lg:text-left">
           <p className="text-sm font-semibold uppercase tracking-[0.35em] text-orchid">
             Portfolio
           </p>
-          <h2 className="mt-3 font-display text-4xl font-normal text-cream md:text-6xl">
+          <h2 className="mt-3 font-display text-4xl font-normal text-cream md:text-6xl xl:text-7xl">
             Events, Portraits, Commercial, and Sports
           </h2>
         </Reveal>

@@ -39,9 +39,15 @@ export default function Navbar() {
 
   return (
     <nav className="fixed top-0 z-50 w-full border-b border-cream/10 bg-ink/80 backdrop-blur-md">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Desktop: centered links */}
-        <div className="hidden h-16 items-center justify-center md:flex">
+      <div className="site-container">
+        {/* Tablet: centered links. Desktop: brand left, links right. */}
+        <div className="hidden h-16 items-center justify-center md:flex lg:justify-between">
+          <Link
+            href="/"
+            className="hidden font-display text-2xl font-normal tracking-wide text-cream lg:block"
+          >
+            RVR Media
+          </Link>
           <div className="flex gap-x-10 text-xs font-semibold uppercase tracking-[0.25em]">
             {LINKS.map((link) => (
               <Link

@@ -81,7 +81,7 @@ export default function PortfolioBrowser({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 xl:gap-6">
       {categories.map((category, index) => {
         const categoryItems = categoryItemsById.get(category.id) ?? [];
         const coverItem =
@@ -95,7 +95,7 @@ export default function PortfolioBrowser({
             <button
               type="button"
               onClick={() => setActiveCategoryId(category.id)}
-              className="group relative h-72 w-full overflow-hidden rounded-lg border border-cream/10 bg-surface text-left text-cream transition-transform duration-300 hover:-translate-y-1 focus:outline-none focus-visible:ring-4 focus-visible:ring-orchid/40"
+              className="group relative h-72 w-full lg:h-[clamp(22rem,58vh,46rem)] overflow-hidden rounded-lg border border-cream/10 bg-surface text-left text-cream transition-transform duration-300 hover:-translate-y-1 focus:outline-none focus-visible:ring-4 focus-visible:ring-orchid/40"
             >
               {coverImage ? (
                 <Image
@@ -103,7 +103,9 @@ export default function PortfolioBrowser({
                   unoptimized={coverItem?.unoptimized}
                   alt=""
                   fill
-                  sizes="(min-width: 768px) 33vw, 100vw"
+                  // Tall desktop tiles crop landscape photos, so ask for
+                  // more pixels than the tile is wide.
+                  sizes="(min-width: 1024px) 50vw, (min-width: 768px) 60vw, 100vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               ) : null}

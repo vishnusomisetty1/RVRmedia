@@ -13,6 +13,25 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
+/* Type and spacing grow gently past laptop size so large monitors don't get
+   laptop-sized content floating in the middle. */
+@media (min-width: 1536px) {
+  html {
+    font-size: clamp(100%, 66% + 0.35vw, 125%);
+  }
+}
+
+@layer components {
+  /* The one page width: side padding scales with the screen, and the cap only
+     matters on ultra-wide monitors. */
+  .site-container {
+    width: 100%;
+    max-width: 2800px;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4.5vw, 7rem);
+  }
+}
+
 .gallery-card {
   transition: opacity 350ms ease;
 }

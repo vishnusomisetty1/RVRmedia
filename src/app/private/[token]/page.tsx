@@ -76,8 +76,8 @@ export default async function ClientGalleryPage({
   });
 
   return (
-    <main className="min-h-screen bg-ink px-4 pb-20 pt-28 sm:px-6">
-      <div className="mx-auto max-w-7xl">
+    <main className="min-h-screen bg-ink pb-20 pt-28">
+      <div className="site-container">
         <header className="mb-10 flex flex-col items-center gap-6 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orchid">

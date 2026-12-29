@@ -15,7 +15,7 @@ const LINKS = [
 export default function Footer() {
   return (
     <footer className="border-t border-cream/10 bg-ink text-cream">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="site-container py-16">
         <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
           <Reveal className="max-w-md">
             <p className="font-display text-4xl font-normal">RVR Media</p>

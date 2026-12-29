@@ -29,7 +29,7 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
 
   return (
     <>
-      <div className="gallery-justified flex flex-wrap gap-2 [--row-h:110px] sm:gap-3 sm:[--row-h:240px] lg:[--row-h:320px]">
+      <div className="gallery-justified flex flex-wrap gap-2 [--row-h:110px] sm:gap-3 sm:[--row-h:240px] lg:[--row-h:320px] 2xl:[--row-h:400px]">
         {items.map((item, index) => (
           <GalleryCard
             key={item.src}
@@ -118,7 +118,7 @@ function GalleryMedia({
         priority={priority}
         // Rows stretch up to about 1.7x --row-h, and the drift and hover
         // effects enlarge photos a little more, so ask for enough pixels.
-        sizes={`(min-width: 1024px) ${Math.round(ratio * 620)}px, (min-width: 640px) ${Math.round(ratio * 465)}px, 100vw`}
+        sizes={`(min-width: 1536px) ${Math.round(ratio * 760)}px, (min-width: 1024px) ${Math.round(ratio * 620)}px, (min-width: 640px) ${Math.round(ratio * 465)}px, 100vw`}
         className="object-cover transition-transform duration-500 group-hover:scale-105"
       />
     );
