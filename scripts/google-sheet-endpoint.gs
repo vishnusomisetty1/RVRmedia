@@ -11,6 +11,9 @@
  *      Authorize when prompted, then copy the /exec URL it gives you.
  *   5. In the site repo, add that URL as the env var BOOKING_WEBHOOK_URL
  *      (locally in .env.local, and in Vercel -> Settings -> Environment Variables).
+ *   6. Select "installEmailTrigger" in the toolbar dropdown and press Run once.
+ *      Emails are sent by that trigger, not by the request itself, so without
+ *      it inquiries still land in the Sheet but nobody is emailed.
  *
  * Re-deploying after an edit: Deploy -> Manage deployments -> pencil icon ->
  * Version "New version" -> Deploy. The URL stays the same.
@@ -21,7 +24,7 @@
  * way to tell from outside which version is actually deployed — editing the
  * code does nothing until a new version is published.
  */
-const SCRIPT_VERSION = '2026-09-23.1';
+const SCRIPT_VERSION = '2026-09-30.1';
 
 const SHEET_NAME = 'Website Inquiries';
 const NOTIFY_EMAIL = 'Rvr.mediaco@gmail.com';
@@ -116,19 +119,15 @@ function doPost(e) {
       data.notes || '',
     ]);
 
-    // The row is already saved. An email failure past this point must not
-    // fail the request: the caller retries on failure, which would append
-    // the same inquiry a second time.
+    // Sending the two emails here took most of a request that ran up to 26
+    // seconds while the visitor watched a spinner. Queue them instead; the
+    // minute trigger sends them. The row is already saved, so a queue
+    // failure must not fail the request either — the caller would retry and
+    // append the inquiry a second time.
     try {
-      notify_(data);
-    } catch (mailError) {
-      console.error('Notification email failed', mailError);
-    }
-
-    try {
-      confirmToClient_(data);
-    } catch (mailError) {
-      console.error('Client confirmation email failed', mailError);
+      queueEmails_(data);
+    } catch (queueError) {
+      console.error('Could not queue emails', queueError);
     }
 
     // `written` is what proves doPost handled this. Apps Script sometimes
@@ -167,13 +166,26 @@ function getSheet_() {
   }
 
   let sheet = book.getSheetByName(SHEET_NAME);
+  let created = false;
 
   if (!sheet) {
     sheet = book.insertSheet(SHEET_NAME);
+    created = true;
   }
 
-  ensureHeader_(sheet);
-  formatSheet_(sheet);
+  const headerChanged = ensureHeader_(sheet);
+
+  // Formatting touches every row and took seconds, so it no longer runs on
+  // each submission. It only needs redoing when the layout changed, or when
+  // the next row falls past the rows already formatted.
+  const outOfFormattedRows = sheet.getLastRow() >= sheet.getMaxRows() - 1;
+  if (created || headerChanged || outOfFormattedRows) {
+    if (outOfFormattedRows) {
+      sheet.insertRowsAfter(sheet.getMaxRows(), 500);
+    }
+    formatSheet_(sheet);
+  }
+
   return sheet;
 }
 
@@ -198,6 +210,8 @@ function ensureHeader_(sheet) {
   if (!matches) {
     sheet.getRange(1, 1, 1, COLUMNS.length).setValues([COLUMNS]);
   }
+
+  return !matches;
 }
 
 /**
@@ -438,6 +452,100 @@ function confirmToClient_(data) {
     name: 'RVR Media',
     replyTo: NOTIFY_EMAIL || undefined,
   });
+}
+
+const PENDING_PREFIX = 'pending_';
+
+/** Saves an inquiry's emails for sendPendingEmails to pick up. */
+function queueEmails_(data) {
+  const copy = Object.assign({}, data);
+  delete copy.secret;
+
+  PropertiesService.getScriptProperties().setProperty(
+    PENDING_PREFIX + Date.now() + '_' + Utilities.getUuid(),
+    JSON.stringify(copy),
+  );
+}
+
+/**
+ * Sends every queued email. Runs every minute from the trigger that
+ * installEmailTrigger sets up; it can also be run by hand from the editor.
+ */
+function sendPendingEmails() {
+  const lock = LockService.getScriptLock();
+  // A run that is still going owns the queue; this one has nothing to add.
+  if (!lock.tryLock(1000)) {
+    return;
+  }
+
+  try {
+    const store = PropertiesService.getScriptProperties();
+    const all = store.getProperties();
+    const now = Date.now();
+
+    Object.keys(all)
+      .filter(function (key) {
+        return key.indexOf(PENDING_PREFIX) === 0;
+      })
+      .sort()
+      .forEach(function (key) {
+        // Removed before sending: if a send fails part-way, a missing email
+        // beats the client getting the same acknowledgement every minute.
+        // The inquiry itself is safe in the Sheet either way.
+        store.deleteProperty(key);
+
+        let data;
+        try {
+          data = JSON.parse(all[key]);
+        } catch (parseError) {
+          console.error('Unreadable queued inquiry', key, parseError);
+          return;
+        }
+
+        try {
+          notify_(data);
+        } catch (mailError) {
+          console.error('Notification email failed', mailError);
+        }
+
+        try {
+          confirmToClient_(data);
+        } catch (mailError) {
+          console.error('Client confirmation email failed', mailError);
+        }
+      });
+
+    // Duplicate markers are only needed for DUPLICATE_WINDOW_MS. Left alone
+    // they pile up until script properties hit their size cap.
+    Object.keys(all)
+      .filter(function (key) {
+        return (
+          key.indexOf('dedupe_') === 0 &&
+          now - Number(all[key]) > DUPLICATE_WINDOW_MS
+        );
+      })
+      .forEach(function (key) {
+        store.deleteProperty(key);
+      });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Run once by hand from the editor. Safe to run again: it replaces any
+ * existing trigger rather than adding a second one.
+ */
+function installEmailTrigger() {
+  ScriptApp.getProjectTriggers()
+    .filter(function (trigger) {
+      return trigger.getHandlerFunction() === 'sendPendingEmails';
+    })
+    .forEach(function (trigger) {
+      ScriptApp.deleteTrigger(trigger);
+    });
+
+  ScriptApp.newTrigger('sendPendingEmails').timeBased().everyMinutes(1).create();
 }
 
 /** How long an identical submission is treated as a repeat rather than new. */
