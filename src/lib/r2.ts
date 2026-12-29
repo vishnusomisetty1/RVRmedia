@@ -26,6 +26,9 @@ export function getR2(): S3Client {
       accessKeyId: requireEnv('R2_ACCESS_KEY_ID'),
       secretAccessKey: requireEnv('R2_SECRET_ACCESS_KEY'),
     },
+    // Otherwise the SDK bakes the checksum of an empty body into signed upload
+    // URLs, and R2 rejects the real file.
+    requestChecksumCalculation: 'WHEN_REQUIRED',
   });
 
   return client;
@@ -56,25 +59,37 @@ function requireEnv(name: string): string {
 
 // Object layout inside the bucket:
 //   galleries/<token>/meta.json      gallery name, client, dates
-//   galleries/<token>/thumb/<file>   ~400px grid images
-//   galleries/<token>/full/<file>    ~2048px viewer images
+//   galleries/<token>/thumb/<file>     ~800px grid images
+//   galleries/<token>/full/<file>      ~2048px viewer images
+//   galleries/<token>/original/<file>  full-resolution downloads
+//   galleries/<token>/album.zip        every original, for "Download all"
+// Written by the admin page.
 export const keys = {
   meta: (token: string) => `galleries/${token}/meta.json`,
   thumb: (token: string, file: string) => `galleries/${token}/thumb/${file}`,
   full: (token: string, file: string) => `galleries/${token}/full/${file}`,
+  original: (token: string, file: string) =>
+    `galleries/${token}/original/${file}`,
+  zip: (token: string) => `galleries/${token}/album.zip`,
   prefix: (token: string) => `galleries/${token}/`,
 };
 
 export type GalleryMeta = {
   token: string;
   title: string;
-  clientName: string;
   createdAt: string;
   expiresAt: string;
-  /** Optional link to the full-resolution delivery (Drive, WeTransfer...). */
-  downloadUrl?: string;
-  /** File names, in display order. Same name in thumb/ and full/. */
-  photos: string[];
+  /** Set when the client needs a password. See gallery-password.ts. */
+  passwordHash?: string;
+  /** In display order. */
+  photos: GalleryPhoto[];
+};
+
+export type GalleryPhoto = {
+  /** Same name in thumb/, full/ and original/. */
+  file: string;
+  width: number;
+  height: number;
 };
 
 export function isExpired(meta: GalleryMeta, now = new Date()): boolean {

@@ -37,8 +37,14 @@ export type GalleryItem = {
   name: string;
   src: string;
   type: 'image' | 'video' | 'raw';
-  category: PortfolioCategoryId;
+  // Portfolio photos only; client gallery photos have no category.
+  category?: PortfolioCategoryId;
   previewSrc?: string;
+  // Client galleries: a pre-made grid image, the full-resolution download, and
+  // a flag to skip Next's resizing because R2 already holds the right sizes.
+  thumbSrc?: string;
+  downloadSrc?: string;
+  unoptimized?: boolean;
   // Day the photo was taken (YYYY-MM-DD); photos sharing it are one shoot.
   shoot?: string;
   width?: number;

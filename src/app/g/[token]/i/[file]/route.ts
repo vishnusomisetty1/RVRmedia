@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 
 import { getMeta, signedUrl } from '@/lib/galleries';
+import { isUnlocked } from '@/lib/gallery-password';
 import { isExpired, keys } from '@/lib/r2';
 
 type Params = { params: Promise<{ token: string; file: string }> };
@@ -13,28 +14,28 @@ type Params = { params: Promise<{ token: string; file: string }> };
  * signed R2 URL. The browser pulls the file straight from Cloudflare, where
  * egress is free.
  */
-export async function GET(request: Request, { params }: Params) {
+export async function GET(request: NextRequest, { params }: Params) {
   const { token, file } = await params;
-  const size = new URL(request.url).searchParams.get('size') === 'full'
-    ? 'full'
-    : 'thumb';
+  const size = new URL(request.url).searchParams.get('size');
 
   const meta = await getMeta(token);
 
-  if (!meta || isExpired(meta)) {
+  if (!meta || isExpired(meta) || !isUnlocked(meta, request.cookies)) {
     return new NextResponse('Not found', { status: 404 });
   }
 
   // Only files this gallery actually lists, so the key cannot be steered
   // somewhere else via the URL.
-  if (!meta.photos.includes(file)) {
+  if (!meta.photos.some((photo) => photo.file === file)) {
     return new NextResponse('Not found', { status: 404 });
   }
 
-  const key =
-    size === 'full' ? keys.full(token, file) : keys.thumb(token, file);
-
-  const url = await signedUrl(key);
+  const url =
+    size === 'original'
+      ? await signedUrl(keys.original(token, file), file)
+      : await signedUrl(
+          size === 'full' ? keys.full(token, file) : keys.thumb(token, file),
+        );
 
   return NextResponse.redirect(url, {
     status: 307,

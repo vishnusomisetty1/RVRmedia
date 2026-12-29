@@ -61,11 +61,13 @@ export function Lightbox({
   index,
   onClose,
   onStep,
+  downloadable = false,
 }: {
   items: GalleryItem[];
   index: number;
   onClose: () => void;
   onStep: (direction: 1 | -1) => void;
+  downloadable?: boolean;
 }) {
   const item = items[index];
   const hasMultiple = items.length > 1;
@@ -126,6 +128,16 @@ export function Lightbox({
         Close
       </button>
 
+      {downloadable ? (
+        <a
+          href={item.downloadSrc ?? item.src}
+          download
+          className="absolute right-28 top-4 z-10 rounded-full border border-white/20 bg-violet px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-violet-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30"
+        >
+          Download
+        </a>
+      ) : null}
+
       {hasMultiple ? (
         <>
           <NavButton direction="previous" onClick={() => onStep(-1)} />
@@ -165,6 +177,7 @@ export function Lightbox({
           <Image
             key={item.src}
             src={item.previewSrc ?? item.src}
+            unoptimized={item.unoptimized}
             alt={formatTitle(item.name)}
             fill
             priority
@@ -178,6 +191,7 @@ export function Lightbox({
           <Image
             key={`preload-${neighbour.src}`}
             src={neighbour.previewSrc ?? neighbour.src}
+            unoptimized={neighbour.unoptimized}
             alt=""
             aria-hidden
             fill
