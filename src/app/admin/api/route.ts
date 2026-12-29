@@ -20,6 +20,7 @@ import {
 } from '@/lib/galleries';
 import { hashPassword } from '@/lib/gallery-password';
 import { keys, type GalleryPhoto } from '@/lib/r2';
+import { handlePortfolio } from './portfolio';
 
 const FILE_NAME = /^[A-Za-z0-9_-]+\.(jpe?g|png)$/;
 const MAX_PHOTOS = 2000;
@@ -52,6 +53,10 @@ export async function POST(request: Request) {
 
   if (body.op === 'create') {
     return NextResponse.json({ token: createToken() });
+  }
+
+  if (typeof body.op === 'string' && body.op.startsWith('portfolio-')) {
+    return handlePortfolio(body);
   }
 
   const { token } = body;

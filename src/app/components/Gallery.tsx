@@ -1,15 +1,12 @@
-import {
-  getGalleryItems,
-  PORTFOLIO_CATEGORIES,
-  spreadOutShoots,
-} from '@/lib/gallery';
+import { PORTFOLIO_CATEGORIES, spreadOutShoots } from '@/lib/gallery';
+import { getPortfolioItems } from '@/lib/portfolio';
 import PortfolioBrowser from './PortfolioBrowser';
 import Reveal from './Reveal';
 
 export default async function Gallery() {
   // Order each category on its own so shots from one shoot are spread apart
   // within the grid a visitor actually sees.
-  const allItems = await getGalleryItems();
+  const allItems = await getPortfolioItems();
   const items = PORTFOLIO_CATEGORIES.flatMap((category) =>
     spreadOutShoots(allItems.filter((item) => item.category === category.id)),
   );

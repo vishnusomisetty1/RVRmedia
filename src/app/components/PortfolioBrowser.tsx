@@ -87,7 +87,8 @@ export default function PortfolioBrowser({
         const coverItem =
           categoryItems.find((item) => item.name === category.coverImageName) ??
           categoryItems[0];
-        const coverImage = coverItem?.previewSrc ?? coverItem?.src;
+        const coverImage = 
+          coverItem?.thumbSrc ?? coverItem?.previewSrc ?? coverItem?.src;
 
         return (
           <Reveal key={category.title} delay={index * 110}>
@@ -99,6 +100,7 @@ export default function PortfolioBrowser({
               {coverImage ? (
                 <Image
                   src={coverImage}
+                  unoptimized={coverItem?.unoptimized}
                   alt=""
                   fill
                   sizes="(min-width: 768px) 33vw, 100vw"

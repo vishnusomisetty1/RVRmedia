@@ -9,16 +9,21 @@ import {
   type ZipFile,
 } from '@/lib/zip';
 import { callAdmin, readAdmin } from './api-client';
+import {
+  mapLimit,
+  put,
+  resize,
+  totalSize,
+  trackProgress,
+  withRetry,
+  type OnProgress,
+} from './upload-helpers';
 
 const THUMB_WIDTH = 800;
-const VIEWER_SIZE = 2048;
 const PHOTO_CONCURRENCY = 3;
 const PART_CONCURRENCY = 3;
 const PART_SIZE = 32 * 1024 * 1024;
 const READ_SIZE = 4 * 1024 * 1024;
-const ATTEMPTS = 4;
-
-type OnProgress = (fraction: number) => void;
 
 /** Uploads a new album and resolves to its token. */
 export async function createGallery(
@@ -138,18 +143,6 @@ function publish(body: Record<string, unknown>) {
   });
 }
 
-function totalSize(files: File[]) {
-  return files.reduce((sum, file) => sum + file.size, 0);
-}
-
-function trackProgress(total: number, onProgress: OnProgress) {
-  let done = 0;
-  return (bytes: number) => {
-    done += bytes;
-    onProgress(Math.min(done / total, 1));
-  };
-}
-
 function uploadPhotos(
   token: string,
   named: { name: string; file: File }[],
@@ -188,7 +181,7 @@ async function uploadPhoto(
   file: File,
 ): Promise<{ photo: GalleryPhoto; entry: ZipFile }> {
   const crc = crc32(new Uint8Array(await file.arrayBuffer()));
-  const { full, thumb, width, height } = await resize(file);
+  const { full, thumb, width, height } = await resize(file, THUMB_WIDTH);
 
   await withRetry(async () => {
     const urls = await callAdmin<Record<'original' | 'full' | 'thumb', string>>(
@@ -205,50 +198,6 @@ async function uploadPhoto(
     photo: { file: name, width, height },
     entry: { name, data: file, crc },
   };
-}
-
-async function resize(file: File) {
-  let bitmap: ImageBitmap;
-
-  try {
-    bitmap = await createImageBitmap(file);
-  } catch {
-    throw new Error(`${file.name} could not be opened as a photo.`);
-  }
-
-  const scale = Math.min(1, VIEWER_SIZE / Math.max(bitmap.width, bitmap.height));
-  const large = draw(bitmap, bitmap.width * scale, bitmap.height * scale);
-  bitmap.close();
-  const thumbScale = Math.min(1, THUMB_WIDTH / large.width);
-  const small = draw(large, large.width * thumbScale, large.height * thumbScale);
-
-  return {
-    full: await toJpeg(large, 0.85),
-    thumb: await toJpeg(small, 0.78),
-    width: large.width,
-    height: large.height,
-  };
-}
-
-function draw(source: ImageBitmap | HTMLCanvasElement, width: number, height: number) {
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(width));
-  canvas.height = Math.max(1, Math.round(height));
-  const context = canvas.getContext('2d')!;
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(source, 0, 0, canvas.width, canvas.height);
-  return canvas;
-}
-
-function toJpeg(canvas: HTMLCanvasElement, quality: number) {
-  return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob(
-      (blob) =>
-        blob ? resolve(blob) : reject(new Error('Could not resize a photo.')),
-      'image/jpeg',
-      quality,
-    ),
-  );
 }
 
 /**
@@ -334,62 +283,4 @@ async function readZip(token: string, start: number, end: number) {
   }
 
   return concat(chunks);
-}
-
-async function put(url: string, body: Blob) {
-  const response = await fetch(url, { method: 'PUT', body }).catch(() => {
-    throw new Error(
-      'Could not reach photo storage. Check your internet, and that the bucket allows uploads from this site.',
-    );
-  });
-
-  if (!response.ok) {
-    throw new Error(`Photo storage refused an upload (${response.status}).`);
-  }
-}
-
-async function withRetry(run: () => Promise<void>) {
-  for (let attempt = 1; ; attempt += 1) {
-    try {
-      return await run();
-    } catch (error) {
-      if (attempt === ATTEMPTS) {
-        throw error;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
-    }
-  }
-}
-
-/** Runs a few at a time, and stops starting new ones after a failure. */
-async function mapLimit<T, R>(
-  items: T[],
-  limit: number,
-  run: (item: T) => Promise<R>,
-): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let next = 0;
-  let failed = false;
-
-  const workers = await Promise.allSettled(
-    Array.from({ length: Math.min(limit, items.length) }, async () => {
-      while (next < items.length && !failed) {
-        const index = next;
-        next += 1;
-        try {
-          results[index] = await run(items[index]);
-        } catch (error) {
-          failed = true;
-          throw error;
-        }
-      }
-    }),
-  );
-
-  const failure = workers.find((worker) => worker.status === 'rejected');
-  if (failure) {
-    throw failure.reason;
-  }
-
-  return results;
 }

@@ -89,7 +89,7 @@ export async function listGalleries(): Promise<GalleryMeta[]> {
  */
 export async function signedUrl(
   key: string,
-  downloadName?: string,
+  { downloadName, ttl = SIGNED_URL_TTL }: { downloadName?: string; ttl?: number } = {},
 ): Promise<string> {
   return getSignedUrl(
     getR2(),
@@ -100,11 +100,14 @@ export async function signedUrl(
         ? `attachment; filename="${downloadName}"`
         : undefined,
     }),
-    { expiresIn: SIGNED_URL_TTL },
+    { expiresIn: ttl },
   );
 }
 
-/** Bytes stored under each gallery token, including unfinished galleries. */
+/**
+ * Bytes stored under each gallery token, including unfinished galleries.
+ * Everything else in the bucket is counted by its top folder.
+ */
 export async function getStorageByGallery(): Promise<Map<string, number>> {
   const sizes = new Map<string, number>();
   let cursor: string | undefined;
@@ -113,14 +116,14 @@ export async function getStorageByGallery(): Promise<Map<string, number>> {
     const page = await getR2().send(
       new ListObjectsV2Command({
         Bucket: getBucket(),
-        Prefix: 'galleries/',
         ContinuationToken: cursor,
       }),
     );
 
     for (const { Key, Size } of page.Contents ?? []) {
-      const token = Key?.split('/')[1] ?? '';
-      sizes.set(token, (sizes.get(token) ?? 0) + (Size ?? 0));
+      const [folder, token] = (Key ?? '').split('/');
+      const owner = folder === 'galleries' ? token : folder;
+      sizes.set(owner, (sizes.get(owner) ?? 0) + (Size ?? 0));
     }
 
     cursor = page.IsTruncated ? page.NextContinuationToken : undefined;

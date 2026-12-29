@@ -16,7 +16,9 @@ export async function GET(request: NextRequest, { params }: Params) {
   }
 
   const name = meta.title.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const url = await signedUrl(keys.zip(token), `${name || 'photos'}.zip`);
+  const url = await signedUrl(keys.zip(token), {
+    downloadName: `${name || 'photos'}.zip`,
+  });
 
   return NextResponse.redirect(url, {
     status: 307,

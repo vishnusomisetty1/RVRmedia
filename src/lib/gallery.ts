@@ -40,8 +40,9 @@ export type GalleryItem = {
   // Portfolio photos only; client gallery photos have no category.
   category?: PortfolioCategoryId;
   previewSrc?: string;
-  // Client galleries: a pre-made grid image, the full-resolution download, and
-  // a flag to skip Next's resizing because R2 already holds the right sizes.
+  // Uploaded photos: a pre-made grid image, the full-resolution download
+  // (client galleries only), and a flag to skip Next's resizing because R2
+  // already holds the right sizes.
   thumbSrc?: string;
   downloadSrc?: string;
   unoptimized?: boolean;

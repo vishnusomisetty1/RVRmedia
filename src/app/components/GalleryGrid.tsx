@@ -119,7 +119,8 @@ function GalleryMedia({
   if (item.previewSrc || item.type === 'image') {
     return (
       <Image
-        src={item.previewSrc ?? item.src}
+        src={item.thumbSrc ?? item.previewSrc ?? item.src}
+        unoptimized={item.unoptimized}
         alt={formatTitle(item.name)}
         fill
         priority={priority}

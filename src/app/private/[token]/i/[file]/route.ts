@@ -32,7 +32,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 
   const url =
     size === 'original'
-      ? await signedUrl(keys.original(token, file), file)
+      ? await signedUrl(keys.original(token, file), { downloadName: file })
       : await signedUrl(
           size === 'full' ? keys.full(token, file) : keys.thumb(token, file),
         );

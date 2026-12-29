@@ -266,7 +266,8 @@ function Frame({ item }: { item: GalleryItem }) {
         style={{ aspectRatio: '3 / 2' }}
       >
         <Image
-          src={item.previewSrc ?? item.src}
+          src={item.thumbSrc ?? item.previewSrc ?? item.src}
+          unoptimized={item.unoptimized}
           alt=""
           aria-hidden
           fill
