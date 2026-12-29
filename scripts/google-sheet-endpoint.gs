@@ -4,7 +4,9 @@
  * One-time setup (free, no accounts or services to pay for):
  *   1. Open the Google Sheet that your bookings live in.
  *   2. Extensions -> Apps Script. Delete whatever is there and paste this file.
- *   3. Set NOTIFY_EMAIL below (or leave it blank to skip email alerts).
+ *   3. Set NOTIFY_EMAIL below (or leave it blank to skip email alerts), then
+ *      Project Settings (gear) -> Script Properties -> add BOOKING_SECRET with
+ *      the same value as the site's BOOKING_WEBHOOK_SECRET env var.
  *   4. Deploy -> New deployment -> type "Web app".
  *        Execute as:    Me
  *        Who has access: Anyone
@@ -24,7 +26,7 @@
  * way to tell from outside which version is actually deployed — editing the
  * code does nothing until a new version is published.
  */
-const SCRIPT_VERSION = '2026-09-30.1';
+const SCRIPT_VERSION = '2026-12-29.1';
 
 const SHEET_NAME = 'Website Inquiries';
 const NOTIFY_EMAIL = 'Rvr.mediaco@gmail.com';
@@ -43,8 +45,12 @@ const SPREADSHEET_ID = '';
  * Shared secret. The web app has to be readable by "Anyone" for the site's
  * server to reach it, so this is what actually distinguishes a real
  * submission from anyone who happens to learn the URL.
+ *
+ * It lives in Script Properties, never in this file: the repo is public.
+ * Until it is set there, every submission is rejected as Unauthorized.
  */
-const SHARED_SECRET = 'Hn4X66Srzeq-YeRD1wkdKmCfSdil_Mcv';
+const SHARED_SECRET =
+  PropertiesService.getScriptProperties().getProperty('BOOKING_SECRET');
 
 const STATUSES = ['New', 'Contacted', 'Quoted', 'Booked', 'Passed'];
 
